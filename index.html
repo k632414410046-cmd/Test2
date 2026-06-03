@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collocations & Phrases Challenge - Ms Ngoc Hai FTU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --purple: #8854C0;
+            --yellow: #FDCB6E;
+            --mint: #00C9A7;
+            --correct: #00D26A;
+            --wrong: #FF4757;
+            --dark: #2D3436;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(45deg, var(--purple), var(--mint), var(--yellow), #E84393);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 60px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nền họa tiết mèo con, trái cây, ngôi sao lơ lửng trên nền loang độc lập sinh động */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.18;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='20' cy='20' r='5' fill='%23FFF'/><path d='M50 15 L55 25 L45 25 Z' fill='%23FFF'/><text x='70' y='30' font-size='12'>🐱</text><text x='15' y='75' font-size='12'>🍓</text><text x='80' y='80' font-size='12'>⭐</text><path d='M35 45 Q 40 40, 45 45 T 55 45' fill='none' stroke='%23FFF' stroke-width='2'/></svg>");
+        }
+
+        .header-panel {
+            text-align: center;
+            margin: 25px 0 10px 0;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 8px 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-panel h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .main-container {
+            width: 92%;
+            max-width: 820px;
+            z-index: 2;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #FFFFFF;
+            font-size: 25px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 12px 0 rgba(0,0,0,0.15);
+            border: 4px solid var(--dark);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .question-number {
+            position: absolute;
+            top: -18px;
+            left: 20px;
+            background: var(--purple);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: 0 4px 0 #5b328c;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--dark);
+            margin-top: 10px;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-button {
+            background: #FFFFFF;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--dark);
+            box-shadow: 0 6px 0 var(--dark);
+            transition: all 0.1s ease;
+            text-align: left;
+            position: relative;
+            top: 0;
+        }
+
+        .option-button:hover:not(.disabled) {
+            transform: scale(1.02);
+            background: #FFF9E6;
+        }
+
+        .option-button:active:not(.disabled) {
+            top: 4px;
+            box-shadow: 0 2px 0 var(--dark);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #00A352 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.wrong {
+            background-color: var(--wrong) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #CC3240 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .explanation-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #FFFDE7;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            box-shadow: inset 0 4px 0 rgba(0,0,0,0.05);
+            display: none;
+            animation: expandSlow 0.3s ease-out forwards;
+        }
+
+        @keyframes expandSlow {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .exp-title {
+            font-weight: 900;
+            font-size: 15px;
+            color: #D35400;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exp-step {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .exp-step strong {
+            color: var(--purple);
+            font-weight: 700;
+        }
+
+        .shake-animation {
+            animation: shakeEffect 0.4s ease-in-out;
+        }
+
+        @keyframes shakeEffect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .submit-bar {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .big-submit-btn {
+            background-color: #FF7675;
+            color: white;
+            border: 4px solid var(--dark);
+            border-radius: 50px;
+            padding: 18px 50px;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 0 var(--dark);
+            position: relative;
+            top: 0;
+            transition: all 0.1s;
+        }
+
+        .big-submit-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff5e5d;
+        }
+
+        .big-submit-btn:active {
+            top: 6px;
+            box-shadow: 0 4px 0 var(--dark);
+        }
+
+        .custom-popup-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup-box {
+            background: #FFFFFF;
+            border: 4px solid var(--dark);
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 0 rgba(0,0,0,0.2);
+            animation: popUpAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup-score {
+            font-size: 50px;
+            font-weight: 900;
+            color: #8854C0;
+            margin: 15px 0;
+        }
+
+        .popup-comment {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .popup-close-btn {
+            background: var(--mint);
+            color: white;
+            border: 3px solid var(--dark);
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 900;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel">
+        <h2>Giáo viên tạo: Ms Ngoc Hai FTU</h2>
+    </div>
+
+    <div class="main-container">
+        <h1 class="section-title">🚀 COLLOCATIONS & IDIOMS CHALLENGE 🎯</h1>
+        <div id="quiz-area-container"></div>
+
+        <div class="submit-bar">
+            <button class="big-submit-btn" onclick="submitExam()">NỘP BÀI THI 🎉</button>
+        </div>
+    </div>
+
+    <div class="custom-popup-overlay" id="result-popup">
+        <div class="custom-popup-box">
+            <h2 style="margin-top:0; font-weight:900; color:var(--dark);">BÀI THI HOÀN THÀNH!</h2>
+            <div class="popup-score" id="popup-score-text">0/32</div>
+            <div class="popup-comment" id="popup-comment-text">Lời nhận xét động viên ở đây!</div>
+            <button class="popup-close-btn" onclick="closePopup()">XEM LẠI BÀI LÀM 📝</button>
+        </div>
+    </div>
+
+    <script>
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                if (type === 'correct') {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                } else {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(120, audioContext.currentTime + 0.15);
+                    osc.frequency.setValueAtTime(90, audioContext.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                }
+            } catch (e) { console.log("Audio failure"); }
+        }
+
+        const questionsData = [
+            {
+                id: 1,
+                q: "I need to ___ to the company's internal database to retrieve the necessary files.",
+                options: ["have access to", "break a habit", "change from"], correct: "have access to",
+                explain: {
+                    trans: "Tôi cần truy cập vào cơ sở dữ liệu nội bộ của công ty để lấy các tệp tin cần thiết.",
+                    opts: ["A. have access to (v phrase): có quyền truy cập vào cái gì.", "B. break a habit (v phrase): từ bỏ một thói quen.", "C. change from (v phrase): thay đổi từ cái gì."],
+                    why: "Cấu trúc kết hợp từ (Collocation) cố định để diễn tả việc tiếp cận, truy cập dữ liệu máy tính luôn là cụm động từ 'have access to'.",
+                    wrong: "Các phương án B và C hoàn toàn không phù hợp về ngữ nghĩa thực tế bối cảnh công nghệ văn phòng của câu hỏi."
+                }
+            },
+            {
+                id: 2,
+                q: "After several attempts, she finally managed to ___ the restricted area.",
+                options: ["gain access to", "date from", "clockwork"], correct: "gain access to",
+                explain: {
+                    trans: "Sau vài lần cố gắng, cuối cùng cô ấy cũng xoay sở để đi vào được khu vực bị hạn chế.",
+                    opts: ["A. gain access to (v phrase): có được quyền đi vào, tiếp cận nơi nào.", "B. date from (v phrase): có từ thời kỳ nào.", "C. clockwork (n): bộ máy đồng hồ."],
+                    why: "Hành động vượt qua các rào cản kiểm soát để đi vào một khu vực cấm hoặc bị giới hạn (restricted area) đòi hỏi cụm động từ tương ứng là 'gain access to'.",
+                    wrong: "B chỉ nguồn gốc niên đại; C là danh từ máy móc không thể đứng làm vị ngữ trực tiếp sau cấu trúc động từ nguyên mẫu 'managed to'."
+                }
+            },
+            {
+                id: 3,
+                q: "The new policy will ___ to all employees working remotely.",
+                options: ["provide access to", "make a date with", "break with tradition"], correct: "provide access to",
+                explain: {
+                    trans: "Chính sách mới sẽ cung cấp quyền truy cập cho tất cả nhân viên làm việc từ xa.",
+                    opts: ["A. provide access to (v phrase): cung cấp quyền truy cập, tiếp cận cho ai.", "B. make a date with (v phrase): hẹn hò với ai.", "C. break with tradition (v phrase): phá vỡ truyền thống."],
+                    why: "Chính sách doanh nghiệp mới ban hành giúp hỗ trợ nhân sự làm việc từ xa kết nối hệ thống dữ liệu, collocations chuẩn xác nhất là 'provide access to'.",
+                    wrong: "Việc hẹn hò yêu đương lãng mạn hay cải cách phá vỡ nét văn hóa cũ hoàn toàn tối nghĩa khi ghép đôi với chủ từ chính sách công ty."
+                }
+            },
+            {
+                id: 4,
+                q: "Many remote areas lack reliable ___.",
+                options: ["Internet access", "form an impression of", "meet a demand"], correct: "Internet access",
+                explain: {
+                    trans: "Mạng nhiều vùng sâu vùng xa đang thiếu sự truy cập Internet đáng tin cậy.",
+                    opts: ["A. Internet access (n phrase): sự truy cập mạng Internet.", "B. form an impression of (v phrase): tạo ấn tượng về.", "C. meet a demand (v phrase): đáp ứng một nhu cầu."],
+                    why: "Tại các vùng biên giới hải đảo vùng sâu vùng xa (remote areas), hạ tầng cơ sở kỹ thuật thường thiếu thốn đường truyền mạng ổn định, tức danh từ cụm 'Internet access'.",
+                    wrong: "B và C là các cụm động từ nên hoàn toàn sai phạm quy tắc từ loại đứng làm tân ngữ trực tiếp sau ngoại động từ chỉ sự thiếu hụt 'lack'."
+                }
+            },
+            {
+                id: 5,
+                q: "The building was designed with ___, making it easy for everyone to enter.",
+                options: ["wheelchair access", "change the subject", "lack the energy"], correct: "wheelchair access",
+                explain: {
+                    trans: "Tòa nhà được thiết kế với lối đi dành cho xe lăn, giúp mọi người vào trong một cách dễ dàng.",
+                    opts: ["A. wheelchair access (n phrase): lối đi/sự tiếp cận dành cho người dùng xe lăn.", "B. change the subject (v phrase): thay đổi chủ đề thảo luận.", "C. lack the energy (v phrase): thiếu năng lượng."],
+                    why: "Thiết kế kiến trúc công trình giúp hỗ trợ tất cả mọi người có thể vào cửa thuận tiện (easy for everyone to enter) tương ứng với việc trang bị đường dốc xe lăn: 'wheelchair access'.",
+                    wrong: "Thay đổi chủ đề nói chuyện hội thoại hay tình trạng kiệt sức hoàn toàn không thuộc phạm trù cấu trúc bản vẽ thiết kế xây dựng."
+                }
+            },
+            {
+                id: 6,
+                q: "It's not easy to ___ once you've been doing it for years.",
+                options: ["break a habit", "take a break", "keep up to date"], correct: "break a habit",
+                explain: {
+                    trans: "Không dễ để từ bỏ một thói quen một khi bạn đã làm điều đó trong nhiều năm liền.",
+                    opts: ["A. break a habit (v phrase): từ bỏ một thói quen.", "B. take a break (v phrase): nghỉ giải lao.", "C. keep up to date (v phrase): cập nhật thông tin mới nhất."],
+                    why: "Căn cứ vào mệnh đề bổ trợ phía sau 'once you've been doing it for years' (một khi đã làm việc đó suốt nhiều năm - bản chất của thói quen), collocations bắt buộc là 'break a habit'.",
+                    wrong: "Nghỉ ngơi giải lao giữa giờ hay hành vi cập nhật tin tức không mang tính chất từ bỏ một hành vi ăn sâu vào tiềm thức."
+                }
+            },
+            {
+                id: 7,
+                q: "The festival decided to ___ by holding events virtually (ảo).",
+                options: ["break with tradition", "make an attempt to V", "in the form of"], correct: "break with tradition",
+                explain: {
+                    trans: "Ban tổ chức lễ hội đã quyết định phá vỡ truyền thống bằng cách tổ chức các sự kiện theo hình thức trực tuyến ảo.",
+                    opts: ["A. break with tradition (v phrase): phá vỡ truyền thống cũ.", "B. make an attempt to V (v phrase): nỗ lực làm gì.", "C. in the form of (prep phrase): dưới hình thức của."],
+                    why: "Hành động chuyển đổi phương thức tổ chức lễ hội từ trực tiếp truyền thống sang không gian số trực tuyến ảo (virtually) là biểu hiện của thành ngữ 'break with tradition'.",
+                    wrong: "B sai cấu trúc vì thiếu động từ nguyên mẫu đứng sau; C là cụm giới từ không thể làm vị ngữ đứng sau cấu trúc động từ khuyết thiếu 'decided to'."
+                }
+            },
+            {
+                id: 8,
+                q: "After years of working in the same place, he finally decided to ___.",
+                options: ["make the break", "change for the worse", "meet the demand"], correct: "make the break",
+                explain: {
+                    trans: "Sau nhiều năm làm việc tại cùng một nơi, cuối cùng anh ấy đã quyết định dứt áo ra đi để tìm hướng đi mới.",
+                    opts: ["A. make the break (v phrase): dứt khoát chấm dứt một mối quan hệ, tình trạng công việc cũ để đổi đời.", "B. change for the worse (v phrase): thay đổi theo hướng tệ đi.", "C. meet the demand (v phrase): đáp ứng nhu cầu tiêu thụ."],
+                    why: "Hành vi dứt khoát từ bỏ một công việc đã gắn bó nhàm chán suốt nhiều năm liền (working in the same place) để bước sang trang mới tương ứng hoàn hảo với thành ngữ 'make the break'.",
+                    wrong: "B mang nghĩa tiêu cực làm sa sút tình hình; C hoàn toàn không có tính liên kết logic cá nhân với việc chuyển đổi chỗ làm việc."
+                }
+            },
+            {
+                id: 9,
+                q: "I think we all ___ after such a long meeting.",
+                options: ["need a break", "watch the clock", "change your mind"], correct: "need a break",
+                explain: {
+                    trans: "Tôi nghĩ tất cả chúng ta đều cần nghỉ giải lao sau một cuộc họp kéo dài như vậy.",
+                    opts: ["A. need a break (v phrase): cần được nghỉ ngơi giải lao.", "B. watch the clock (v phrase): sốt ruột canh giờ ra về.", "C. change your mind (v phrase): thay đổi quyết định ý kiến cá nhân."],
+                    why: "Hệ quả tất yếu sau một cuộc họp căng thẳng kéo dài triền miên (such a long meeting) là cơ thể mệt mỏi và cần thư giãn đầu óc giải lao, dùng cụm 'need a break'.",
+                    wrong: "C sai hoàn toàn tính từ sở hữu vì chủ từ chung là ngôi số nhiều 'we' thì không đi đôi phối hợp với 'your mind' của ngôi thứ hai."
+                }
+            },
+            {
+                id: 10,
+                q: "The service is available ___ for all customers.",
+                options: ["on demand", "around the clock", "in demand"], correct: "on demand",
+                explain: {
+                    trans: "Dịch vụ này luôn luôn có sẵn theo yêu cầu dành cho tất cả các khách hàng.",
+                    opts: ["A. on demand (prep phrase): bất cứ khi nào có yêu cầu, khi cần là có ngay.", "B. around the clock (adv phrase): suốt ngày đêm liên tục 24/7.", "C. in demand (adj phrase): được ưa chuộng, có nhu cầu tiêu thụ cao."],
+                    why: "Cấu trúc trạng thái chỉ một dịch vụ thương mại luôn chuẩn bị sẵn sàng phục vụ bất cứ khi nào người dùng có nhu cầu đòi hỏi là 'available on demand'.",
+                    wrong: "In demand có nghĩa là mặt hàng đang hot bán chạy, không đứng độc lập sau tính từ chỉ tính có sẵn 'available' mang nét nghĩa này."
+                }
+            },
+            {
+                id: 11,
+                q: "We only have 30 minutes for our ___.",
+                options: ["lunch break", "set a date", "undergo a change"], correct: "lunch break",
+                explain: {
+                    trans: "Chúng tôi chỉ có vỏn vẹn 30 phút dành cho giờ nghỉ trưa của mình.",
+                    opts: ["A. lunch break (n phrase): giờ nghỉ trưa ăn trưa.", "B. set a date (v phrase): ấn định ngày hẹn.", "C. undergo a change (v phrase): trải qua sự thay đổi."],
+                    why: "Khoảng thời gian ngắn ngủi '30 minutes' đi kèm tính từ sở hữu 'our' bắt buộc phía sau phải điền một danh từ ghép đóng vai trò tân ngữ thời gian nghỉ ngơi: 'lunch break'.",
+                    wrong: "B và C là các cụm động từ hành động nên hoàn toàn vi phạm cấu trúc từ loại sau giới từ chỉ mục đích 'for our'."
+                }
+            },
+            {
+                id: 12,
+                q: "They decided to ___ on vacation in the mountains.",
+                options: ["change from", "form an impression of", "take a break"], correct: "take a break",
+                explain: {
+                    trans: "Họ đã quyết định đi nghỉ giải lao, tận hưởng một kỳ nghỉ ở trên vùng núi.",
+                    opts: ["A. change from (v phrase): thay đổi từ cái gì.", "B. form an impression of (v phrase): tạo ấn tượng về.", "C. take a break (v phrase): nghỉ ngơi, tạm dừng công việc đi du lịch."],
+                    why: "Hành vi đi hưởng kỳ nghỉ dưỡng xa thành phố (on vacation in the mountains) bản chất là tạm dừng công việc để xả stress tái tạo năng lượng, dùng cụm 'take a break'.",
+                    wrong: "A và B thiếu các thành phần danh từ bổ ngữ đi kèm phía sau để tạo nên cấu trúc câu hoàn chỉnh có nghĩa."
+                }
+            },
+            {
+                id: 13,
+                q: "The job requires you to complete an ___.",
+                options: ["application form", "energy crisis", "lunch break"], correct: "application form",
+                explain: {
+                    trans: "Công việc này đòi hỏi bạn phải hoàn thành một mẫu đơn ứng tuyển xin việc.",
+                    opts: ["A. application form (n phrase): mẫu đơn ứng tuyển, đơn tờ khai xin việc.", "B. energy crisis (n phrase): cuộc khủng hoảng năng lượng.", "C. lunch break (n phrase): giờ nghỉ trưa."],
+                    why: "Thủ tục hành chính đầu tiên nhà tuyển dụng yêu cầu ứng viên hoàn thành khai báo thông tin khi ứng tuyển một công việc (The job requires) là 'application form'.",
+                    wrong: "Khủng hoảng năng lượng toàn cầu hay thời gian nghỉ trưa ăn uống không phải thứ con người có thể cầm bút viết hoàn thành khi xin việc."
+                }
+            },
+            {
+                id: 14,
+                q: "After the reorganization (tái tổ chức), the company has seen a ___.",
+                options: ["change for the better", "change your mind", "make a change"], correct: "change for the better",
+                explain: {
+                    trans: "Sau khi tiến hành tái cấu trúc tổ chức, công ty đã chứng kiến một sự thay đổi theo hướng tốt lên.",
+                    opts: ["A. change for the better (n phrase): bước chuyển biến cải thiện tình hình tốt lên.", "B. change your mind (v phrase): thay đổi quyết định cá nhân.", "C. make a change (v phrase): tạo ra thay đổi."],
+                    why: "Đứng sau ngoại động từ chỉ sự chứng kiến 'has seen' và mạo từ 'a' bắt buộc phải điền một danh từ cụm làm tân ngữ trực tiếp: 'change for the better'.",
+                    wrong: "B và C bắt đầu bằng động từ hành động nên hoàn toàn sai ngữ pháp từ loại đứng sau mạo từ chỉ định 'a'."
+                }
+            },
+            {
+                id: 15,
+                q: "After discussing for hours, she finally ___.",
+                options: ["changed her mind", "set a date", "lacked the energy"], correct: "changed her mind",
+                explain: {
+                    trans: "Sau khi thảo luận bàn bạc suốt nhiều giờ đồng hồ, cuối cùng cô ấy đã thay đổi ý định của mình.",
+                    opts: ["A. changed her mind (v phrase): thay đổi quyết định/ý kiến cá nhân.", "B. set a date (v phrase): chốt lịch ấn định ngày tháng.", "C. lacked the energy (v phrase): thiếu sức lực năng lượng."],
+                    why: "Hành động ngồi bàn luận tranh biện lâu dài căng thẳng (discussing for hours) dẫn đến kết quả một bên đồng ý từ bỏ ý định ban đầu để đổi ý, chọn cụm 'changed her mind' phù hợp chủ từ 'she'.",
+                    wrong: "Chốt ngày tháng hay thiếu năng lượng không phản ánh đúng tính chất nhân quả của việc ngồi thảo luận đưa ra quyết định."
+                }
+            },
+            {
+                id: 16,
+                q: "Let's ___ before this conversation gets too controversial (gây tranh cãi).",
+                options: ["change the subject", "keep up to date", "form an impression"], correct: "change the subject",
+                explain: {
+                    trans: "Chúng ta hãy đổi chủ đề nói chuyện trước khi cuộc đối thoại này trở nên quá gây tranh cãi.",
+                    opts: ["A. change the subject (v phrase): đánh trống lảng, chuyển chủ đề trò chuyện.", "B. keep up to date (v phrase): liên tục cập nhật thông tin mới.", "C. form an impression (v phrase): tạo ấn tượng."],
+                    why: "Khi nhận thấy cuộc đối thoại chuẩn bị rơi vào trạng thái bất đồng ý kiến gay gắt căng thẳng (gets too controversial), giải pháp lái câu chuyện sang hướng khác an toàn là 'change the subject'.",
+                    wrong: "Cập nhật tin tức hay tạo ấn tượng ban đầu hoàn toàn lệch bối cảnh dập tắt một cuộc tranh luận căng thẳng."
+                }
+            },
+            {
+                id: 17,
+                q: "Moving to a new city can really ___.",
+                options: ["make a change", "date back to", "put energy into"], correct: "make a change",
+                explain: {
+                    trans: "Di chuyển đến sống ở một thành phố mới thực sự có thể tạo nên một sự thay đổi đổi mới đem lại làn gió khác biệt.",
+                    opts: ["A. make a change (v phrase): tạo ra một sự thay đổi đem lại cảm giác mới mẻ tích cực.", "B. date back to (v phrase): có niên đại lùi sâu từ thời nào.", "C. put energy into (v phrase): dồn hết tâm huyết sức lực vào."],
+                    why: "Việc chuyển đổi hoàn toàn môi trường địa lý không gian sống (Moving to a new city) đem đến làn gió mới mẻ cho đời sống tâm lý con người, dùng cụm động từ 'make a change'.",
+                    wrong: "B và C sai cấu trúc ngữ pháp vì thiếu thành phần danh từ bổ ngữ đi kèm phía sau để làm rõ nghĩa câu."
+                }
+            },
+            {
+                id: 18,
+                q: "Over the past decade, the neighborhood has ___.",
+                options: ["undergone a significant change", "set a clock", "gone on a date"], correct: "undergone a significant change",
+                explain: {
+                    trans: "Trong suốt thập kỷ qua, khu dân cư này đã trải qua một sự thay đổi vô cùng to lớn.",
+                    opts: ["A. undergone a significant change (v phrase): trải qua một sự thay đổi lớn lao, sâu sắc.", "B. set a clock (v phrase): vặn giờ đồng hồ.", "C. gone on a date (v phrase): đi hẹn hò yêu đương."],
+                    why: "Đối tượng chủ thể là một khu phố địa lý (the neighborhood) theo trục thời gian dài 10 năm (over the past decade), cụm từ mô tả sự lột xác đô thị hóa chính xác là 'undergone a significant change'.",
+                    wrong: "Khu dân cư địa lý vô tri không thể tự dắt nhau đi hẹn hò lãng mạn hay làm hành vi vặn dây cót chỉnh giờ đồng hồ."
+                }
+            },
+            {
+                id: 19,
+                q: "It's time to ___ before bed.",
+                options: ["set the clock", "break a habit", "watch the clock"], correct: "set the clock",
+                explain: {
+                    trans: "Đã đến lúc phải đặt báo thức đồng hồ trước khi đi ngủ rồi.",
+                    opts: ["A. set the clock (v phrase): đặt giờ đồng hồ, hẹn giờ báo thức máy.", "B. break a habit (v phrase): từ bỏ thói quen.", "C. watch the clock (v phrase): nhìn chăm chăm đồng hồ mong nhanh về."],
+                    why: "Hành động chuẩn bị sửa sửa trước khi lên giường nhắm mắt ngủ (before bed) nhằm mục đích thức dậy đúng giờ vào sáng mai luôn là đặt chuông: 'set the clock'.",
+                    wrong: "Watch the clock chỉ sự sốt ruột chán chường của nhân viên trông ngóng hết giờ làm việc, sai bối cảnh phòng ngủ đi ngủ."
+                }
+            },
+            {
+                id: 20,
+                q: "He's always ___ during meetings.",
+                options: ["watching the clock", "setting a clock", "changing the subject"], correct: "watching the clock",
+                explain: {
+                    trans: "Anh ấy luôn luôn nhìn chăm chăm vào đồng hồ suốt các cuộc họp.",
+                    opts: ["A. watching the clock (v phrase): nhìn đồng hồ vì chán chường, sốt ruột mong thời gian trôi thật nhanh để ra về.", "B. setting a clock (v phrase): chỉnh giờ đồng hồ.", "C. changing the subject (v phrase): đổi chủ đề."],
+                    why: "Hành vi tiêu cực lặp đi lặp lại có trạng từ 'always' thể hiện tâm lý chán nản, mong cuộc họp buồn tẻ trôi qua nhanh để giải tán, đặc tả bằng cụm 'watching the clock'.",
+                    wrong: "Không ai mang tua-vít hay nút bấm ra để ngồi vặn chỉnh lại kim giờ đồng hồ liên tục suốt cả cuộc họp doanh nghiệp."
+                }
+            },
+            {
+                id: 21,
+                q: "We were racing ___.",
+                options: ["against the clock", "on demand", "to date"], correct: "against the clock",
+                explain: {
+                    trans: "Chúng tôi đã phải chạy đua với thời gian để kịp hoàn thành công việc.",
+                    opts: ["A. against the clock (idiom): chạy đua với thời gian, làm việc vô cùng khẩn trương trước hạn chót khốc liệt.", "B. on demand (prep phrase): theo yêu cầu trực tiếp.", "C. to date (prep phrase): tính cho đến nay."],
+                    why: "Cụm thành ngữ cố định đi kèm với động từ hành động mạnh mẽ mang tính khẩn cấp 'racing' chỉ cuộc chiến với deadline luôn là 'racing against the clock'.",
+                    wrong: "Các cụm từ theo yêu cầu hay tính đến nay hoàn toàn vỡ vụn cấu trúc ngữ nghĩa khi đi đôi phối hợp với động từ đua tốc độ."
+                }
+            },
+            {
+                id: 22,
+                q: "The store is open ___.",
+                options: ["around the clock", "in the form of", "fill in a form"], correct: "around the clock",
+                explain: {
+                    trans: "Cửa hàng này mở cửa phục vụ liên tục suốt ngày đêm 24/7.",
+                    opts: ["A. around the clock (idiom): suốt ngày đêm, liên tục không ngừng nghỉ 24 giờ một ngày.", "B. in the form of (prep phrase): dưới hình thức của cái gì.", "C. fill in a form (v phrase): điền vào mẫu đơn đơn."],
+                    why: "Trạng từ chỉ tần suất phục vụ thương mại xuyên suốt cả ngày lẫn đêm của các hiệu thuốc, cửa hàng tiện ích tiện lợi luôn là 'around the clock'.",
+                    wrong: "Cửa hàng mở cửa 'dưới hình thức đơn từ tờ khai' là một câu ghép nghĩa hoàn toàn vô nghĩa và sai lệch bối cảnh thực tế."
+                }
+            },
+            {
+                id: 23,
+                q: "Turn the knob (tay nắm cửa) ___.",
+                options: ["clockwise", "take a break", "set a clock"], correct: "clockwise",
+                explain: {
+                    trans: "Hãy xoay tay nắm cửa theo chiều kim đồng hồ.",
+                    opts: ["A. clockwise (adv/adj): theo chiều quay chuyển động từ trái sang phải của kim đồng hồ.", "B. take a break (v phrase): nghỉ giải lao.", "C. set a clock (v phrase): chỉnh giờ đồng hồ."],
+                    why: "Vị trí đứng sau động từ chỉ thao tác vặn xoay 'Turn the knob' đòi hỏi một trạng từ chỉ phương hướng chuyển động quay tròn cơ học, do đó chọn 'clockwise'.",
+                    wrong: "Vặn tay nắm cửa để 'nghỉ giải lao giữa giờ' là câu dịch ngô nghê phá vỡ logic hành vi cơ học đời sống con người."
+                }
+            },
+            {
+                id: 24,
+                q: "This team works together like ___.",
+                options: ["clockwork", "undergo a change", "energy needs"], correct: "clockwork",
+                explain: {
+                    trans: "Đội ngũ này phối hợp làm việc với nhau trơn tru như một bộ máy đồng hồ cơ.",
+                    opts: ["A. clockwork (idiom): trơn tru, nhịp nhàng, đều đặn không một lỗi nhỏ (like clockwork).", "B. undergo a change (v phrase): trải qua sự thay đổi.", "C. energy needs (n phrase): nhu cầu năng lượng."],
+                    why: "Thành ngữ ví von so sánh hiệu suất vận hành tập thể vô cùng ăn ý, mượt mà và chính xác tuyệt đối luôn là công thức cố định: 'like clockwork'.",
+                    wrong: "Sử dụng cụm động từ hành động hoặc danh từ nhu cầu năng lượng đứng sau từ so sánh ví von 'like' làm câu bị vỡ vụn ngữ pháp."
+                }
+            },
+            {
+                id: 25,
+                q: "The building ___ the 18th century.",
+                options: ["dates from", "changes for", "watches the clock"], correct: "dates from",
+                explain: {
+                    trans: "Tòa nhà này có niên đại bắt nguồn tồn tại từ thế kỷ thứ 18.",
+                    opts: ["A. dates from (v phrase): có niên đại từ, bắt đầu tồn tại từ thời điểm lịch sử nào.", "B. changes for (v phrase): thay đổi vì cái gì.", "C. watches the clock (v phrase): nhìn đồng hồ sốt ruột."],
+                    why: "Khi muốn giới thiệu nguồn gốc tuổi thọ lịch sử lâu đời của một thực thể bất động sản kiến trúc (The building) đi liền một mốc thế kỷ cụ thể, động từ chuẩn xác là 'dates from'.",
+                    wrong: "Tòa nhà gạch đá bê tông cố định không có tri giác hành vi để thực hiện việc ngồi ngóng nhìn đồng hồ chờ tan làm (loại C)."
+                }
+            },
+            {
+                id: 26,
+                q: "The tradition ___ medieval times.",
+                options: ["dates back to", "breaks with", "changes the subject"], correct: "dates back to",
+                explain: {
+                    trans: "Truyền thống này có nguồn gốc xuất xứ lùi sâu về thời kỳ trung cổ xưa.",
+                    opts: ["A. dates back to (v phrase): bắt nguồn lịch sử từ, có niên đại cổ xưa từ thời nào.", "B. breaks with (v phrase): tuyệt giao, bẻ gãy truyền thống.", "C. changes the subject (v phrase): thay đổi chủ đề trò chuyện."],
+                    why: "Cụm cụm từ cố định phái sinh mô tả dòng lịch sử lâu đời của một tập tục văn hóa, phong tục nét truyền thống: 'dates back to + thời kỳ lịch sử quá khứ'.",
+                    wrong: "Nét văn hóa truyền thống trừu tượng không có cái miệng để thực hiện hành vi bẻ lái chuyển chủ đề nói chuyện hội thoại (loại C)."
+                }
+            },
+            {
+                id: 27,
+                q: "Make sure to ___ the information.",
+                options: ["keep up to date", "fill in a form", "put energy into"], correct: "keep up to date",
+                explain: {
+                    trans: "Hãy đảm bảo luôn cập nhật thông tin mới nhất và chính xác nhất.",
+                    opts: ["A. keep up to date (v phrase): giữ cho cập nhật, luôn theo dõi làm mới thông tin thông điệp dữ liệu.", "B. fill in a form (v phrase): điền thông tin vào mẫu đơn biểu.", "C. put energy into (v phrase): dồn hết tâm huyết sức lực vào cái gì."],
+                    why: "Hành động tác động vào đối tượng dữ liệu tin tức (the information) để bảo đảm thông tin không bị cũ kỹ lỗi thời luôn dùng cụm collocations 'keep up to date'.",
+                    wrong: "Điền mẫu đơn thông tin hay dồn năng lượng vào thông tin đều không tạo thành cấu trúc kết hợp từ tự nhiên phù hợp văn cảnh."
+                }
+            },
+            {
+                id: 28,
+                q: "They need to ___ for the project deadline.",
+                options: ["set a date", "make a break", "change from"], correct: "set a date",
+                explain: {
+                    trans: "Họ cần phải ấn định một ngày mốc cụ thể cho hạn chót của dự án.",
+                    opts: ["A. set a date (v phrase): ấn định một ngày, chốt một ngày thời gian cụ thể.", "B. make a break (v phrase): dứt áo ra đi, chấm dứt tình trạng cũ.", "C. change from (v phrase): thay đổi từ cái gì."],
+                    why: "Để giải quyết bài toán quản lý tiến độ thời hạn công việc (project deadline), ban điều hành cần tiến hành họp chốt lịch bấm ngày tháng cụ thể, tức hành động 'set a date'.",
+                    wrong: "Dứt áo ra đi ly khai hoàn cảnh hay thay đổi từ cái gì đều hoàn toàn lạc lõng ngữ nghĩa công việc quản trị dự án."
+                }
+            },
+            {
+                id: 29,
+                q: "They decided to ___ next week.",
+                options: ["go on a date", "set the clock", "break a habit"], correct: "go on a date",
+                explain: {
+                    trans: "Họ đã quyết định sẽ đi hẹn hò yêu đương lãng mạn vào tuần tới.",
+                    opts: ["A. go on a date (v phrase): đi hẹn hò gặp gỡ lãng mạn cặp đôi.", "B. set the clock (v phrase): vặn đặt giờ đồng hồ.", "C. break a habit (v phrase): từ bỏ thói quen tâm lý."],
+                    why: "Chủ từ chỉ nhóm người số nhiều 'They' đi liền trạng từ chỉ mốc thời gian tương lai 'next week' biểu thị một sự kiện lên lịch gặp gỡ giao lưu tình cảm đôi lứa: 'go on a date'.",
+                    wrong: "Hành vi vặn dây cót đồng hồ hay từ bỏ thói quen không đòi hỏi phải lên kế hoạch trước hẳn một tuần để thực hiện tập thể."
+                }
+            },
+            {
+                id: 30,
+                q: "We'll discuss the issue ___.",
+                options: ["at a later date", "in demand", "around the clock"], correct: "at a later date",
+                explain: {
+                    trans: "Chúng ta sẽ thảo luận chi tiết về vấn đề này vào một ngày sau đó / một dịp khác trong tương lai.",
+                    opts: ["A. at a later date (prep phrase): vào một ngày sau này, một thời điểm khác sau đó trong tương lai.", "B. in demand (adj phrase): đang được ưa chuộng có nhu cầu cao.", "C. around the clock (adv phrase): suốt ngày đêm liên tục."],
+                    why: "Cụm cụm từ cố định học thuật mang tính chất dời lịch, trì hoãn việc bàn bạc thảo luận sang một mốc thời gian chưa chốt cụ thể sau này là 'at a later date'.",
+                    wrong: "B và C sai tính chất ngữ nghĩa phối hợp trạng từ chỉ mốc tương lai đứng cuối câu sau ngoại động từ thảo luận 'discuss the issue'."
+                }
+            },
+            {
+                id: 31,
+                q: "The clouds began to ___ strange shapes.",
+                options: ["take the form of", "change your mind", "set a date"], correct: "take the form of",
+                explain: {
+                    trans: "Những đám mây đã bắt đầu mang hình dáng của các sinh vật kỳ lạ.",
+                    opts: ["A. take the form of (v phrase): mang hình dáng của cái gì, hiện hình thành dạng của cái gì.", "B. change your mind (v phrase): thay đổi ý định quyết định cá nhân.", "C. set a date (v phrase): chốt ngày tháng lên lịch."],
+                    why: "Chủ ngữ chỉ thực thể tự nhiên là những đám mây tụ lại trên trời (The clouds). Hiện tượng mây biến đổi hình thù nhìn giống các vật thể kỳ lạ áp dụng cụm collocations 'take the form of'.",
+                    wrong: "Đám mây hơi nước không có cơ quan thần kinh để thực hiện tư duy thay đổi ý định của con người (loại B)."
+                }
+            },
+            {
+                id: 32,
+                q: "The team has been ___ recently.",
+                options: ["in good form", "setting a date", "forming an impression"], correct: "in good form",
+                explain: {
+                    trans: "Đội thi đấu đã đạt phong độ rất tốt trong khoảng thời gian gần đây.",
+                    opts: ["A. in good form (prep phrase): đạt phong độ tốt, chơi hay, thi đấu xuất sắc ổn định.", "B. setting a date (v phrase): đang chốt lịch bấm ngày.", "C. forming an impression (v phrase): đang tạo ấn tượng ban đầu."],
+                    why: "Đi liền với cấu ngữ cảnh chủ từ đội thi đấu/làm việc (The team) kết hợp trạng từ thì hiện tại hoàn thành chỉ kết quả chuỗi thành tích gần đây (recently), cụm từ khen ngợi phong độ là 'in good form'.",
+                    wrong: "Đội nhóm đang tiến hành chốt lịch bấm ngày trong thời gian gần đây không tạo nên cấu trúc ý nghĩa khen ngợi thành tích lao động/thi đấu rõ rệt bằng phương án A."
+                }
+            }
+        ];
+
+        function shuffleArray(array) {
+            let current = [...array];
+            for (let i = current.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [current[i], current[j]] = [current[j], current[i]];
+            }
+            return current;
+        }
+
+        let answeredCount = 0;
+        let correctAnswersCount = 0;
+        let isSelectedState = new Array(questionsData.length).fill(false);
+
+        function buildQuizInterface() {
+            const container = document.getElementById('quiz-area-container');
+            container.innerHTML = "";
+
+            questionsData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.id = `q-card-${index}`;
+
+                let shuffled = shuffleArray(item.options);
+
+                let optionsMarkup = shuffled.map(opt => `
+                    <button class="option-button" onclick="verifyChoice(${index}, ${opt === item.correct}, this)">
+                        ${opt}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="question-number">Câu hỏi ${item.id}</div>
+                    <div class="question-text">${item.q}</div>
+                    <div class="options-container">${optionsMarkup}</div>
+                    
+                    <div class="explanation-container" id="exp-${index}">
+                        <div class="exp-title">💡 PHÂN TÍCH BẢN CHẤT CHI TIẾT TỪ MS NGOC HAI FTU:</div>
+                        <div class="exp-step"><strong>Bước 1 (Dịch câu):</strong> "${item.explain.trans}"</div>
+                        <div class="exp-step"><strong>Bước 2 (Giải nghĩa các lựa chọn):</strong><br>${item.explain.opts.join('<br>')}</div>
+                        <div class="exp-step"><strong>Bước 3 (Vì sao ĐÚNG):</strong> ${item.explain.why}</div>
+                        <div class="exp-step"><strong>Bước 4 (Vì sao các câu khác SAI):</strong> ${item.explain.wrong}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.verifyChoice = function(qIdx, isCorrect, btnElement) {
+            if (isSelectedState[qIdx]) return;
+            isSelectedState[qIdx] = true;
+            answeredCount++;
+
+            const card = document.getElementById(`q-card-${qIdx}`);
+            const explanationPanel = document.getElementById(`exp-${qIdx}`);
+            const siblingButtons = card.querySelectorAll('.option-button');
+
+            siblingButtons.forEach(btn => btn.classList.add('disabled'));
+            explanationPanel.style.display = "block";
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                correctAnswersCount++;
+                playSound('correct');
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#8854C0', '#FDCB6E', '#00C9A7', '#FF7675']
+                });
+            } else {
+                btnElement.classList.add('wrong');
+                card.classList.add('shake-animation');
+                playSound('wrong');
+
+                siblingButtons.forEach(btn => {
+                    if (btn.innerText.trim() === questionsData[qIdx].correct.trim()) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                setTimeout(() => {
+                    card.classList.remove('shake-animation');
+                }, 400);
+            }
+        }
+
+        window.submitExam = function() {
+            if (answeredCount < questionsData.length) {
+                if (!confirm("Các em ơi, học sinh chưa hoàn thành hết tất cả 32 câu hỏi trắc nghiệm đâu nè. Vẫn muốn nộp bài chứ?")) return;
+            }
+
+            const modalOverlay = document.getElementById('result-popup');
+            const scoreText = document.getElementById('popup-score-text');
+            const commentText = document.getElementById('popup-comment-text');
+
+            scoreText.innerText = `${correctAnswersCount}/${questionsData.length}`;
+            modalOverlay.style.display = "flex";
+
+            const percent = (correctAnswersCount / questionsData.length) * 100;
+            if (percent === 100) {
+                commentText.innerText = "Tuyệt đối xuất sắc! Em quả thực là thiên tài ngôn ngữ của lớp Ms Ngọc Hải FTU! 👑🥇✨";
+            } else if (percent >= 80) {
+                commentText = "Làm bài rất giỏi! Vốn cụm từ cố định collocations hệ B2 của em cực kỳ vững chắc rồi đấy! 🌟🎉";
+            } else if (percent >= 50) {
+                commentText = "Khá tốt nè! Em hãy đọc thật kỹ lại phần nội dung giải thích 4 bước cô viết để khắc phục lỗ hổng nhé! 💪📚";
+            } else {
+                commentText = "Đừng nản lòng em nhé! Cụm từ cố định cần tích lũy qua thời gian. Hãy thử sức lại lần nữa nha! Cô luôn tin em! 💖⭐";
+            }
+        }
+
+        window.closePopup = function() {
+            document.getElementById('result-popup').style.display = "none";
+        }
+
+        buildQuizInterface();
+    </script>
+</body>
+</html>
